@@ -1,0 +1,456 @@
+[gd_scene load_steps=27 format=4 uid="uid://dhcpt1kt8cs0g"]
+
+[ext_resource type="PackedScene" uid="uid://8st4scqt06l8" path="res://components/player/player.tscn" id="2_7yl00"]
+[ext_resource type="PackedScene" uid="uid://jnrusvm3gric" path="res://spaces/background.tscn" id="2_tb5a2"]
+[ext_resource type="PackedScene" uid="uid://cswheshouik14" path="res://rules_goals/game_logic.tscn" id="3_xbkvd"]
+[ext_resource type="PackedScene" uid="uid://danlrmsfmsros" path="res://spaces/tilemap.tscn" id="3_yfnmv"]
+[ext_resource type="PackedScene" uid="uid://dthyncc3spfks" path="res://spaces/dangerzone.tscn" id="4_2mg6t"]
+[ext_resource type="PackedScene" uid="uid://coq6d3u6wnvs2" path="res://components/platform/platform.tscn" id="4_gd51l"]
+[ext_resource type="PackedScene" uid="uid://daf24t18h3n5e" path="res://components/coin/coin.tscn" id="5_u7hr5"]
+[ext_resource type="TileSet" uid="uid://c0n81qu8b2twh" path="res://spaces/tileset-d.tres" id="5_w48qg"]
+[ext_resource type="Texture2D" uid="uid://bjqboxowe07lw" path="res://assets/items/crystal.png" id="6_kpi5m"]
+[ext_resource type="PackedScene" uid="uid://jt80gv02u4f2" path="res://hud.tscn" id="6_mp7wy"]
+[ext_resource type="PackedScene" uid="uid://dk0xon0k7ga23" path="res://components/enemy/enemy.tscn" id="9_l6smt"]
+[ext_resource type="SpriteFrames" uid="uid://bo581k1esb50n" path="res://components/player/spriteframes-red.tres" id="9_qmofe"]
+[ext_resource type="PackedScene" uid="uid://31xuk5tt3op4" path="res://Platform1.tscn" id="9_vivmo"]
+[ext_resource type="PackedScene" uid="uid://b5aa15hg8dspd" path="res://Platform13.tscn" id="10_2cqfq"]
+[ext_resource type="PackedScene" uid="uid://beuisy5yrw0bq" path="res://components/flag/flag.tscn" id="12_dkbog"]
+[ext_resource type="Script" uid="uid://boqbxvbja884q" path="res://scripts/multiplayer_camera.gd" id="13_0d2mj"]
+[ext_resource type="Script" uid="uid://b4j8f10agdcvu" path="res://scripts/coin.gd" id="17_yaehf"]
+[ext_resource type="AudioStream" uid="uid://b6a2e4hietpf2" path="res://assets/Audio/Newer Wave.mp3" id="18_074og"]
+
+[sub_resource type="Animation" id="Animation_vivmo"]
+resource_name = "Left_Right"
+length = 2.0
+loop_mode = 2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(3681, 143), Vector2(4095, 150)]
+}
+
+[sub_resource type="Animation" id="Animation_2cqfq"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(3681, 143)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_yaehf"]
+_data = {
+&"Left_Right": SubResource("Animation_vivmo"),
+&"RESET": SubResource("Animation_2cqfq")
+}
+
+[sub_resource type="Animation" id="Animation_cegan"]
+resource_name = "MoveSides"
+length = 3.0
+loop_mode = 2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.02, 2.96667),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(2776, -263), Vector2(4410, -263)]
+}
+
+[sub_resource type="Animation" id="Animation_074og"]
+length = 2.0
+loop_mode = 2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(3549, -263)]
+}
+
+[sub_resource type="Animation" id="Animation_yaehf"]
+resource_name = "Rotate_RightLeft"
+length = 2.0
+loop_mode = 2
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_cegan"]
+_data = {
+&"MoveSides": SubResource("Animation_cegan"),
+&"RESET": SubResource("Animation_074og"),
+&"Rotate_RightLeft": SubResource("Animation_yaehf")
+}
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_074og"]
+radius = 218.05
+
+[node name="Main" type="Node2D"]
+
+[node name="GameLogic" parent="." instance=ExtResource("3_xbkvd")]
+win_by_collecting_coins = true
+win_by_reaching_flag = true
+
+[node name="Background" parent="." instance=ExtResource("2_tb5a2")]
+tint = Color(0.568627, 0.529412, 0.752941, 0.560784)
+
+[node name="Dangerzone" parent="." instance=ExtResource("4_2mg6t")]
+position = Vector2(3072, 1216)
+
+[node name="TileMap" parent="." instance=ExtResource("3_yfnmv")]
+position = Vector2(97, 101)
+tile_map_data = PackedByteArray("AAAAAAUAAAACAAAAAAABAAUAAAACAAAAAAACAAUAAAACAAAAAAADAAUAAAACAAAAAAAEAAUAAAACAAAAAAAFAAUAAAACAAAAAAAGAAUAAAACAAAAAAAHAAUAAAACAAAAAAAIAAUAAAACAAAAAAAJAAUAAAACAAAAAAAKAAUAAAADAAAAAAAKAAYAAAAGAAEAAAAJAAYAAAAAAAAAAAAIAAYAAAAAAAAAAAAHAAYAAAAAAAAAAAAGAAYAAAAAAAAAAAAFAAYAAAAAAAEAAAAEAAYAAAAAAAAAAAADAAYAAAAAAAAAAAACAAYAAAAAAAIAAAABAAYAAAAAAAEAAAAAAAYAAAAAAAIAAAAAAAcAAAAAAAEAAAACAAcAAAAAAAAAAAADAAcAAAAAAAAAAAAEAAcAAAAAAAAAAAAFAAcAAAAAAAAAAAAGAAcAAAAAAAIAAAAHAAcAAAAAAAAAAAAIAAcAAAAAAAAAAAAJAAcAAAAAAAAAAAAKAAcAAAAAAAAAAAAIAAgAAAAKAAEAAAAHAAgAAAAKAAEAAAAGAAgAAAAKAAEAAAAFAAgAAAAKAAEAAAAEAAgAAAAKAAEAAAABAAgAAAAAAAAAAAAAAAgAAAAKAAEAAAACAAQAAAAAAAAAAAACAAMAAAAAAAAAAAABAAIAAAAHAAIAAAADAAIAAAAIAAIAAAACAAIAAAACAAAAAAALAAcAAAAAAAAAAAAMAAcAAAAAAAAAAAANAAcAAAAAAAAAAAAOAAcAAAAAAAAAAAAOAAYAAAAFAAEAAAAOAAUAAAABAAAAAAAPAAUAAAACAAAAAAAQAAUAAAACAAAAAAARAAUAAAACAAAAAAASAAUAAAACAAAAAAATAAUAAAACAAAAAAAUAAUAAAADAAAAAAAPAAYAAAAAAAIAAAAQAAYAAAAAAAAAAAARAAYAAAAAAAIAAAASAAYAAAAAAAAAAAATAAYAAAAAAAAAAAAUAAYAAAAAAAIAAAATAAcAAAAAAAAAAAASAAcAAAAAAAAAAAARAAcAAAAAAAAAAAAQAAcAAAAAAAIAAAAPAAcAAAAAAAAAAAAQAAgAAAAKAAEAAAARAAgAAAAKAAEAAAASAAgAAAAKAAEAAAATAAgAAAAKAAEAAAAUAAgAAAAKAAEAAAAFAAQAAAAJAAAAAAAKAAQAAAAJAAAAAAAOAAQAAAAJAAAAAAAIAAQAAAAKAAAAAAD//wgAAAAKAAEAAAD//wcAAAAKAAEAAAD//wYAAAAKAAEAAAD//wUAAAAKAAEAAAD//wAAAAAKAAEAAAD//wEAAAAKAAEAAAD//wIAAAAKAAEAAAD//wMAAAAKAAEAAAD//wQAAAAKAAEAAAD/////AAAKAAEAAAD///7/AAAKAAEAAAD///3/AAAKAAEAAAAcAAgAAAAKAAEAAAAdAAgAAAAKAAEAAAAeAAgAAAAKAAEAAAAfAAgAAAAKAAEAAAAgAAgAAAAKAAEAAAAhAAgAAAAAAAEAAAAiAAgAAAAAAAEAAAAiAAcAAAAKAAEAAAAiAAYAAAAAAAEAAGAiAAUAAAAKAAEAAAAiAP3/AAAKAAEAAAAiAP7/AAAKAAEAAAAJAAgAAAAKAAEAAAAKAAgAAAAKAAEAAAALAAgAAAAKAAEAAAAMAAgAAAAKAAEAAAANAAgAAAAKAAEAAAAOAAgAAAAKAAEAAAAPAAgAAAAKAAEAAAAaAAgAAAAKAAEAAAALAAYAAAACAAAAAAAMAAYAAAACAAAAAAANAAYAAAACAAAAAAAeAAMAAAADAAEAAAAdAAQAAAADAAEAAAAfAAMAAAAFAAIAAAAgAAMAAAAGAAIAAAAhAAMAAAAFAAIAAAAeAAUAAAAKAAEAAAAeAAcAAAAKAAEAAAAdAAYAAAAAAAEAAAAeAAYAAAAKAAEAAAAgAAUAAAAKAAEAAAAfAAUAAAAKAAEAAAAfAAYAAAAKAAEAAAAgAAYAAAAKAAEAAAAhAAYAAAAAAAIAAAAhAAcAAAAAAAEAAAAgAAcAAAAKAAEAAAAfAAcAAAAKAAEAAAAkAP3/AAAKAAEAAAAjAPz/AAAJAAIAAAAjAPv/AAAJAAIAAAAkAPv/AAAKAAEAAAAkAPz/AAAKAAEAAAAkAAgAAAAAAAIAAAAjAAgAAAAAAAEAAAAlAAgAAAAAAAEAAAAmAAgAAAAAAAEAAAAnAAgAAAAAAAEAAAAiAPv/AAAKAAEAAAAiAPz/AAAKAAEAAAD///v/AAAKAAEAAAD///z/AAAKAAEAAAAoAAgAAAAKAAEAAAAjAPj/AAAJAAIAAAAjAPr/AAAAAAIAAAAkAPn/AAAKAAEAAAAkAPr/AAAKAAEAAAAkAPb/AAAKAAEAAAAjAPb/AAAAAAIAAAAjAPf/AAAJAAIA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AAA0AAYAAAAKAAEAAAA0AAUAAAAKAAEAAAAlAPj/AAAFAAAAAAAmAPj/AAAGAAAAAAAnAPj/AAAGAAAAAAAoAPj/AAAHAAAAAAAwAPj/AAAFAAAAAAAxAPj/AAAGAAAAAAAyAPj/AAAGAAAAAAAzAPj/AAAHAAAAAAAqAPv/AAAFAAAAAAArAPv/AAAGAAAAAAAsAPv/AAAGAAAAAAAtAPv/AAAHAAAAAAAhAPL/AAAKAAEAAAAhAPP/AAAKAAEAAAAhAPT/AAAKAAEAAAAhAPX/AAAKAAEAAAAhAPb/AAAKAAEAAAAhAPf/AAAKAAEAAAAhAPj/AAAKAAEAAAAhAPn/AAAKAAEAAAAhAPr/AAAKAAEAAAAhAPv/AAAKAAEAAAAhAPz/AAAKAAEAAAAhAP3/AAAKAAEAAAAhAP7/AAAKAAEAAAAhAP//AAAKAAEAAAAhAAAAAAAKAAEAAAAgAPL/AAAKAAEAAAAgAPP/AAAKAAEAAAAgAPT/AAAKAAEAAAAgAPX/AAAKAAEAAAAgAPb/AAAKAAEAAAAgAPf/AAAKAAEAAAAgAPj/AAAKAAEAAAAgAPn/AAAKAAEAAAAgAPr/AAAKAAEAAAAgAPv/AAAKAAEAAAAgAPz/AAAKAAEAAAAgAP3/AAAKAAEAAAAgAP7/AAAKAAEAAAAgAP//AAAKAAEAAAAgAAAAAAAKAAEAAAAhAAUAAAAAAAIAAAAnAAUAAAAAAAIAAAA=")
+tile_set = ExtResource("5_w48qg")
+
+[node name="Coins" type="Node2D" parent="."]
+
+[node name="Coin" parent="Coins" instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 1, 0, 1)
+position = Vector2(1849, 337)
+texture = ExtResource("6_kpi5m")
+tint = Color(1, 1, 0, 1)
+
+[node name="Coin3" parent="Coins" instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 1, 0, 1)
+position = Vector2(428, 312)
+texture = ExtResource("6_kpi5m")
+tint = Color(1, 1, 0, 1)
+
+[node name="Coin4" parent="Coins" instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 1, 0, 1)
+position = Vector2(1384, 169)
+texture = ExtResource("6_kpi5m")
+tint = Color(1, 1, 0, 1)
+
+[node name="Coin5" parent="Coins" instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 1, 0, 1)
+position = Vector2(2722, 91)
+texture = ExtResource("6_kpi5m")
+tint = Color(1, 1, 0, 1)
+
+[node name="Coin6" parent="Coins" instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 1, 0, 1)
+position = Vector2(1688, 544)
+texture = ExtResource("6_kpi5m")
+tint = Color(1, 1, 0, 1)
+
+[node name="Coin7" parent="Coins" instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 1, 0, 1)
+position = Vector2(2508, 241)
+texture = ExtResource("6_kpi5m")
+tint = Color(1, 1, 0, 1)
+
+[node name="Coin12" parent="Coins" instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 1, 0, 1)
+position = Vector2(3652, 198)
+texture = ExtResource("6_kpi5m")
+tint = Color(1, 1, 0, 1)
+
+[node name="Coin13" parent="Coins" instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 1, 0, 1)
+position = Vector2(2080, 275)
+texture = ExtResource("6_kpi5m")
+tint = Color(1, 1, 0, 1)
+
+[node name="Coin14" parent="Coins" instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 1, 0, 1)
+position = Vector2(824, 163)
+texture = ExtResource("6_kpi5m")
+tint = Color(1, 1, 0, 1)
+
+[node name="Coin15" parent="Coins" instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 1, 0, 1)
+position = Vector2(2654, 31)
+texture = ExtResource("6_kpi5m")
+tint = Color(1, 1, 0, 1)
+
+[node name="Coin16" parent="Coins" instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 1, 0, 1)
+position = Vector2(2561, 91)
+texture = ExtResource("6_kpi5m")
+tint = Color(1, 1, 0, 1)
+
+[node name="Coin17" parent="Coins" instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 1, 0, 1)
+position = Vector2(2462, 165)
+texture = ExtResource("6_kpi5m")
+tint = Color(1, 1, 0, 1)
+
+[node name="Coin20" parent="Coins" instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 1, 0, 1)
+position = Vector2(2865, 1069)
+texture = ExtResource("6_kpi5m")
+tint = Color(1, 1, 0, 1)
+
+[node name="Coin18" parent="Coins" instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 1, 0, 1)
+position = Vector2(3493, 1024)
+texture = ExtResource("6_kpi5m")
+tint = Color(1, 1, 0, 1)
+
+[node name="Coin21" parent="Coins" instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 1, 0, 1)
+position = Vector2(3598, 1043)
+texture = ExtResource("6_kpi5m")
+tint = Color(1, 1, 0, 1)
+
+[node name="Coin19" parent="Coins" instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 1, 0, 1)
+position = Vector2(1557, 717)
+texture = ExtResource("6_kpi5m")
+tint = Color(1, 1, 0, 1)
+
+[node name="Coin9" parent="Coins" instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 1, 0, 1)
+position = Vector2(960, 576)
+texture = ExtResource("6_kpi5m")
+tint = Color(1, 1, 0, 1)
+
+[node name="Coin10" parent="Coins" instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 1, 0, 1)
+position = Vector2(2626, 158)
+texture = ExtResource("6_kpi5m")
+tint = Color(1, 1, 0, 1)
+
+[node name="Coin11" parent="Coins" instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 1, 0, 1)
+position = Vector2(1097, 66)
+texture = ExtResource("6_kpi5m")
+tint = Color(1, 1, 0, 1)
+
+[node name="Platforms" type="Node2D" parent="."]
+position = Vector2(1920, -64)
+
+[node name="Platform" parent="Platforms" instance=ExtResource("4_gd51l")]
+position = Vector2(226, 552)
+rotation = 0.0242851
+width = 2
+
+[node name="Platform4" parent="Platforms" instance=ExtResource("4_gd51l")]
+position = Vector2(-1080, 341)
+width = 2
+one_way = true
+fall_time = 2.0
+
+[node name="Platform5" parent="Platforms" instance=ExtResource("4_gd51l")]
+position = Vector2(-509, 328)
+width = 2
+one_way = true
+fall_time = 2.0
+
+[node name="Platform6" parent="Platforms" instance=ExtResource("4_gd51l")]
+position = Vector2(-818, 232)
+width = 2
+one_way = true
+fall_time = 2.0
+
+[node name="Platform7" parent="Platforms" instance=ExtResource("4_gd51l")]
+position = Vector2(1783, 378)
+width = 2
+one_way = true
+fall_time = 2.0
+
+[node name="Platform8" parent="Platforms" instance=ExtResource("4_gd51l")]
+position = Vector2(657, 364)
+rotation = -0.663689
+width = 2
+one_way = true
+fall_time = 2.0
+
+[node name="Platform9" parent="Platforms" instance=ExtResource("4_gd51l")]
+position = Vector2(1133, 165)
+rotation = 0.0502874
+width = 2
+one_way = true
+fall_time = 2.0
+
+[node name="Platform2" parent="Platforms" instance=ExtResource("4_gd51l")]
+position = Vector2(1394, 169)
+rotation = 0.0357662
+width = 2
+
+[node name="Platform3" parent="Platforms" instance=ExtResource("4_gd51l")]
+position = Vector2(876, 211)
+rotation = -0.51572
+width = 2
+
+[node name="Platform1" parent="Platforms" instance=ExtResource("9_vivmo")]
+position = Vector2(3681, 143)
+scale = Vector2(0.672556, 0.78133)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Platforms/Platform1"]
+libraries = {
+&"": SubResource("AnimationLibrary_yaehf")
+}
+autoplay = "Left_Right"
+
+[node name="Platform10" parent="Platforms" instance=ExtResource("4_gd51l")]
+position = Vector2(3527, 131)
+scale = Vector2(0.599998, 0.72)
+
+[node name="Platform11" parent="Platforms" instance=ExtResource("4_gd51l")]
+position = Vector2(3035, 247)
+scale = Vector2(0.650113, 0.728471)
+
+[node name="Platform13" parent="Platforms" instance=ExtResource("10_2cqfq")]
+position = Vector2(3549, -263)
+scale = Vector2(1.05871, 0.850701)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Platforms/Platform13"]
+libraries = {
+&"": SubResource("AnimationLibrary_cegan")
+}
+autoplay = "MoveSides"
+blend_times = [&"RESET", &"RESET", 0.001]
+
+[node name="Player" parent="." instance=ExtResource("2_7yl00")]
+position = Vector2(633, 701)
+collision_layer = 1
+collision_mask = 7
+sprite_frames = ExtResource("9_qmofe")
+
+[node name="Camera2D" type="Camera2D" parent="Player"]
+position = Vector2(0, 15)
+limit_left = 0
+limit_bottom = 1080
+position_smoothing_enabled = true
+
+[node name="HUD" parent="." instance=ExtResource("6_mp7wy")]
+
+[node name="Enemy" parent="." instance=ExtResource("9_l6smt")]
+position = Vector2(2134, 428)
+
+[node name="Enemy2" parent="." instance=ExtResource("9_l6smt")]
+position = Vector2(1305, 734)
+
+[node name="Enemy3" parent="." instance=ExtResource("9_l6smt")]
+position = Vector2(3751, 232)
+
+[node name="Flag" parent="." instance=ExtResource("12_dkbog")]
+position = Vector2(6786, 356)
+scale = Vector2(2.31893, 2.00925)
+
+[node name="MultiplayerCamera" type="Camera2D" parent="."]
+position = Vector2(0, 15)
+enabled = false
+limit_left = 0
+limit_bottom = 1080
+position_smoothing_enabled = true
+script = ExtResource("13_0d2mj")
+
+[node name="Enemy4" parent="." instance=ExtResource("9_l6smt")]
+position = Vector2(3038, 994)
+
+[node name="Enemy5" parent="." instance=ExtResource("9_l6smt")]
+position = Vector2(3303, 986)
+
+[node name="Coin" parent="." instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 0.529412, 1, 1)
+position = Vector2(5730, 619)
+tint = Color(1, 0.529412, 1, 1)
+
+[node name="Coin2" parent="." instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 0.529412, 1, 1)
+position = Vector2(5846, 474)
+tint = Color(1, 0.529412, 1, 1)
+
+[node name="Coin3" parent="." instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 0.529412, 1, 1)
+position = Vector2(6038, 443)
+tint = Color(1, 0.529412, 1, 1)
+
+[node name="Coin4" parent="." instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 0.529412, 1, 1)
+position = Vector2(6219, 491)
+tint = Color(1, 0.529412, 1, 1)
+
+[node name="Coin5" parent="." instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 0.529412, 1, 1)
+position = Vector2(6314, 654)
+tint = Color(1, 0.529412, 1, 1)
+
+[node name="Enemy6" parent="." instance=ExtResource("9_l6smt")]
+position = Vector2(5726, 860)
+
+[node name="Enemy7" parent="." instance=ExtResource("9_l6smt")]
+position = Vector2(6387, 866)
+
+[node name="Enemy8" parent="." instance=ExtResource("9_l6smt")]
+position = Vector2(4912, 118)
+
+[node name="Enemy9" parent="." instance=ExtResource("9_l6smt")]
+position = Vector2(5637, -564)
+
+[node name="Enemy10" parent="." instance=ExtResource("9_l6smt")]
+position = Vector2(5799, -576)
+
+[node name="Coin6" type="Area2D" parent="."]
+modulate = Color(1, 0.529412, 1, 1)
+position = Vector2(5122, -1020)
+collision_layer = 2
+script = ExtResource("17_yaehf")
+tint = Color(1, 0.529412, 1, 1)
+metadata/_edit_group_ = true
+
+[node name="Sprite2D" type="Sprite2D" parent="Coin6"]
+unique_name_in_owner = true
+position = Vector2(5, -131)
+scale = Vector2(7.07813, 6.25781)
+texture = ExtResource("6_kpi5m")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Coin6"]
+position = Vector2(12, -133)
+shape = SubResource("CircleShape2D_074og")
+
+[node name="Coin7" parent="." instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 1, 0.533333, 1)
+position = Vector2(6449, -1093)
+scale = Vector2(5.85046, 4.94975)
+tint = Color(1, 1, 0.533333, 1)
+
+[node name="Coin8" parent="." instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 0.458824, 0.231373, 1)
+position = Vector2(5071, 93)
+tint = Color(1, 0.458824, 0.231373, 1)
+
+[node name="Coin9" parent="." instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 0.509804, 0.305882, 1)
+position = Vector2(5224, 30)
+tint = Color(1, 0.509804, 0.305882, 1)
+
+[node name="Coin11" parent="." instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 0.490196, 0.196078, 1)
+position = Vector2(5399, -63)
+tint = Color(1, 0.490196, 0.196078, 1)
+
+[node name="Coin12" parent="." instance=ExtResource("5_u7hr5")]
+modulate = Color(1, 0.529412, 1, 1)
+position = Vector2(6547, 55)
+tint = Color(1, 0.529412, 1, 1)
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("18_074og")
+volume_db = -11.415
+autoplay = true
+
+[connection signal="body_entered" from="Coin6" to="Coin6" method="_on_body_entered"]
